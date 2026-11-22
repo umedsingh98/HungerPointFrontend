@@ -155,3 +155,10 @@
         grid-template-columns: 1fr 1fr 1fr 0.8fr 1fr 0.6fr;
     }
 }
+
+.promo-message {
+    margin-top: 10px;
+    color: tomato;
+    font-size: 12px;
+    font-weight: 600;
+}

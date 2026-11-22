@@ -58,6 +58,42 @@
     align-items: center;
 }
 
+.navbar-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navbar-search-form input {
+    width: 170px;
+    height: 38px;
+    border: 1px solid #dedede;
+    border-radius: 999px;
+    padding: 0 14px;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    outline: none;
+}
+
+.navbar-search-form input:focus {
+    border-color: tomato;
+    box-shadow: 0 0 0 3px #fff0ed;
+}
+
+.navbar-search-button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.navbar-search-button img {
+    width: 22px;
+}
+
 .signIn{
     background: transparent;
     color: tomato;
@@ -140,6 +176,7 @@ list-style: none;
 .nav-profile-dropdown li:hover{
   color: tomato;
 }
+
 @media (max-width: 1050px){
     .navbar{
         width: 100%;
@@ -284,5 +321,68 @@ list-style: none;
     .navbar-right button{
         padding: 7px 13px;
         font-size: 12px;
+    }
+}
+
+@media (max-width: 800px) {
+    .navbar {
+        flex-wrap: wrap;
+        row-gap: 14px;
+    }
+
+    .navbar-menu {
+        display: flex;
+        order: 3;
+        width: 100%;
+        margin: 0;
+        padding-top: 12px;
+        border-top: 1px solid #eeeeee;
+        justify-content: space-between;
+        font-size: 13px;
+        gap: 8px;
+        overflow-x: auto;
+    }
+
+    .navbar-right {
+        margin-left: auto;
+    }
+
+    .navbar-search-form input {
+        width: 130px;
+    }
+
+    .navbar-search-button {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+    }
+}
+
+@media (max-width: 450px) {
+    .navbar-menu {
+        justify-content: flex-start;
+        gap: 18px;
+        white-space: nowrap;
+    }
+
+    .navbar-search.open {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 82px;
+        z-index: 51;
+        padding: 8px;
+        border: 1px solid #ededed;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .navbar-search.open .navbar-search-form {
+        flex: 1;
+    }
+
+    .navbar-search.open .navbar-search-form input {
+        width: 100%;
     }
 }

@@ -63,6 +63,51 @@ margin-bottom: 20px;
     border: 1px solid #c3e6cb;
 }
 
+.payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 22px;
+    font-family: "Poppins", sans-serif;
+}
+
+.payment-options h3 {
+    font-size: 16px;
+}
+
+.payment-options label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid #dedede;
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.payment-options label.selected {
+    border-color: tomato;
+    background: #fff7f5;
+}
+
+.payment-options label span {
+    display: flex;
+    flex-direction: column;
+}
+
+.payment-options label small {
+    color: #777;
+    margin-top: 2px;
+}
+
+.demo-card-input {
+    height: 44px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-family: "Poppins", sans-serif;
+}
+
 @media (max-width: 650px) {
 
     .place-order{

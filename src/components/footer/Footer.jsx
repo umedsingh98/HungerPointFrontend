@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import "../footer/footer.css";
 import { assets } from "../../assets/frontend/assets";
 
@@ -13,7 +14,7 @@ const Footer = () => {
           Hunger<span id="point">Point</span>
         </h2>
       </div>
-            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. At vero veritatis libero optio voluptatibus temporibus hic rerum neque facere labore asperiores alias fuga doloribus nam ex, pariatur, laboriosam similique architecto?</p>
+            <p>Fresh meals, quick delivery, and a seamless dining experience delivered to your doorstep.</p>
              <div className="footer-social-icons">
                 <img src={assets.facebook_icon} alt="" />
                 <img src={assets.twitter_icon} alt="" />
@@ -23,9 +24,9 @@ const Footer = () => {
         <div className="footer-content-center">
             <h2>COMPANY</h2>
             <ul>
-            <li>Home</li>
-            <li>About us</li>
-            <li>Delivery</li>
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/cart">Delivery</Link></li>
+            <li><Link to="/profile">My account</Link></li>
             <li>Privacy Policy</li>
             </ul>
         </div>
@@ -34,6 +35,7 @@ const Footer = () => {
             <ul>
                 <li>+91 999 888 6666</li>
                 <li>contact@abc.com</li>
+                <li><Link to="/contact">Contact us</Link></li>
             </ul>
         </div>
       </div>

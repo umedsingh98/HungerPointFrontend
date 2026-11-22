@@ -4,14 +4,14 @@ import ExploreMenu from '../../components/ExploreMenu/ExploreMenu'
 import FoodDisplay from '../../components/FoodDisplay/FoodDisplay';
 import AppDownload from '../../components/AppDownload/AppDownload';
 
-const Home = () => {
+const Home = ({ searchQuery = "" }) => {
 
     const [category,setCategory] = useState("All");
   return (
     <div>
         <Header />
         <ExploreMenu category= {category} setCategory= {setCategory}/>
-        <FoodDisplay category= {category} />
+        <FoodDisplay category= {category} searchQuery={searchQuery} />
         <AppDownload />
     </div>
   )

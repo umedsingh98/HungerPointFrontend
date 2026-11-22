@@ -18,6 +18,8 @@ const PlaceOrder = () => {
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [cardNumber, setCardNumber] = useState("");
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -37,7 +39,10 @@ const PlaceOrder = () => {
       })
       .filter(Boolean);
     
-    const amount = getTotalCartAmount() + (getTotalCartAmount() === 0 ? 0 : 30);
+    const subtotal = getTotalCartAmount();
+    const promoCode = localStorage.getItem("hungerpoint_promo");
+    const discount = promoCode === "HUNGER10" ? Math.round(subtotal * 0.1) : 0;
+    const amount = subtotal + (subtotal === 0 ? 0 : subtotal >= 500 ? 0 : 30) - discount;
     const address = {
       firstName: form.firstName,
       lastName: form.lastName,
@@ -58,10 +63,16 @@ const PlaceOrder = () => {
     }
     
     try {
+      if (paymentMethod === "card" && cardNumber.replace(/\s/g, "").length < 16) {
+        setMessage("Enter a valid 16-digit demo card number.");
+        setLoading(false);
+        return;
+      }
+
       const res = await fetch(url + "/api/order/place", {
         method: "POST",
         headers: { "Content-Type": "application/json", token },
-        body: JSON.stringify({ items, amount, address })
+        body: JSON.stringify({ items, amount, address, paymentMethod, cardNumber, promoCode })
       });
       
       console.log("Order response status:", res.status);
@@ -77,6 +88,7 @@ const PlaceOrder = () => {
       if (data.success) {
         setMessage("Order placed successfully!");
         setCartItems({});
+        localStorage.removeItem("hungerpoint_promo");
         // Navigate to profile page after 2 seconds
         setTimeout(() => {
           navigate('/profile');
@@ -121,13 +133,33 @@ const PlaceOrder = () => {
             <hr />
             <div className="cart-total-detail">
               <p>Delivery</p>
-              <p>{getTotalCartAmount() === 0 ? 0 : 30}</p>
+              <p>{getTotalCartAmount() === 0 ? 0 : getTotalCartAmount() >= 500 ? "Free" : "₹30"}</p>
             </div>
             <hr />
             <div className="cart-total-detail">
               <b>Total</b>
-              <b>{getTotalCartAmount() + (getTotalCartAmount() === 0 ? 0 : 30)}</b>
+              <b>₹{getTotalCartAmount() + (getTotalCartAmount() === 0 ? 0 : getTotalCartAmount() >= 500 ? 0 : 30)}</b>
             </div>
+          </div>
+          <div className="payment-options">
+            <h3>Payment method</h3>
+            <label className={paymentMethod === "cod" ? "selected" : ""}>
+              <input type="radio" name="payment" value="cod" checked={paymentMethod === "cod"} onChange={() => setPaymentMethod("cod")} />
+              <span><strong>Cash on Delivery</strong><small>Pay when your order arrives</small></span>
+            </label>
+            <label className={paymentMethod === "card" ? "selected" : ""}>
+              <input type="radio" name="payment" value="card" checked={paymentMethod === "card"} onChange={() => setPaymentMethod("card")} />
+              <span><strong>Demo Card</strong><small>Use 4242 4242 4242 4242 to succeed</small></span>
+            </label>
+            {paymentMethod === "card" && (
+              <input
+                className="demo-card-input"
+                value={cardNumber}
+                onChange={event => setCardNumber(event.target.value)}
+                placeholder="4242 4242 4242 4242"
+                inputMode="numeric"
+              />
+            )}
           </div>
           <button id="proceed-payment" type="submit" disabled={loading}>
             {loading ? "Placing Order..." : "Place Order"}

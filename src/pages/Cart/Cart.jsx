@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import './cart.css';
 import { StoreContext } from '../../context/StoreContext';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +8,25 @@ const Cart = () => {
   const {url, food_list, cartItems, removeFromCart, getTotalCartAmount} = useContext(StoreContext);
 
   const navigate = useNavigate();
+  const [promoCode, setPromoCode] = useState("");
+  const [promoApplied, setPromoApplied] = useState(false);
+  const [promoMessage, setPromoMessage] = useState("");
+  const subtotal = getTotalCartAmount();
+  const delivery = subtotal === 0 ? 0 : subtotal >= 500 ? 0 : 30;
+  const discount = promoApplied ? Math.round(subtotal * 0.1) : 0;
+  const total = subtotal + delivery - discount;
+
+  const applyPromo = () => {
+    if (promoCode.trim().toUpperCase() === "HUNGER10") {
+      setPromoApplied(true);
+      localStorage.setItem("hungerpoint_promo", "HUNGER10");
+      setPromoMessage("HUNGER10 applied: 10% off");
+    } else {
+      setPromoApplied(false);
+      localStorage.removeItem("hungerpoint_promo");
+      setPromoMessage("Invalid promo code");
+    }
+  };
 
   return (
     <div className='cart'>
@@ -47,17 +66,23 @@ const Cart = () => {
           <div>
             <div className="cart-total-detail">
               <p>Subtotal</p>
-              <p>{getTotalCartAmount()}</p>
+              <p>₹{subtotal}</p>
             </div>
+            {discount > 0 && (
+              <div className="cart-total-detail">
+                <p>Promo discount</p>
+                <p>-₹{discount}</p>
+              </div>
+            )}
             <hr />
             <div className="cart-total-detail">
-              <p>Delivery</p>
-              <p>{getTotalCartAmount() === 0 ? 0 : 30}</p>
+                <p>Delivery</p>
+              <p>{delivery === 0 ? "Free" : `₹${delivery}`}</p>
             </div>
             <hr />
             <div className="cart-total-detail">
              <b>Total</b>
-             <b>{getTotalCartAmount() + (getTotalCartAmount() === 0 ? 0 : 30)}</b>
+             <b>₹{total}</b>
             </div>
           </div>
           <button onClick={() => navigate('/order')}>Proceed To Checkout</button>
@@ -65,9 +90,10 @@ const Cart = () => {
         <div className="cart-promocode">
           <p>Have a Promocode?</p>
           <div className="cart-promocode-input">
-            <input type="text" placeholder='Promo code'/>
-            <button>Submit</button>
+            <input type="text" value={promoCode} onChange={event => setPromoCode(event.target.value)} placeholder='Promo code'/>
+            <button type="button" onClick={applyPromo}>Submit</button>
           </div>
+          {promoMessage && <p className="promo-message">{promoMessage}</p>}
         </div>
       </div>
     </div>

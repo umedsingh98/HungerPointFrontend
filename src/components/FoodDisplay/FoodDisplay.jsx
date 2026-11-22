@@ -3,7 +3,7 @@ import "../FoodDisplay/foodDisplay.css";
 import { StoreContext } from "../../context/StoreContext";
 import FoodItem from "../Food Item/FoodItem";
 
-const FoodDisplay = ({ category }) => {
+const FoodDisplay = ({ category, searchQuery = "" }) => {
   const { food_list, page, setPage, totalPages, fetchFoodList } = useContext(StoreContext);
   const [loading, setLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
@@ -13,6 +13,14 @@ const FoodDisplay = ({ category }) => {
       setLoading(false);
     }
   }, [food_list]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleFoodList = normalizedQuery
+    ? food_list?.filter(item =>
+        item.name?.toLowerCase().includes(normalizedQuery) ||
+        item.category?.toLowerCase().includes(normalizedQuery)
+      )
+    : food_list;
 
   // Refetch when category changes - reset to page 1 and exit showAll mode
   useEffect(() => {
@@ -39,8 +47,14 @@ const FoodDisplay = ({ category }) => {
         </div>
       ) : (
         <>
+          {normalizedQuery && visibleFoodList?.length === 0 && (
+            <div className="food-search-empty">
+              <h3>No dishes found</h3>
+              <p>Try a different name or category.</p>
+            </div>
+          )}
           <div className="food-display-list">
-            {food_list?.map((item, index) => {
+            {visibleFoodList?.map((item, index) => {
               return (
                 <FoodItem
                   key={item._id || index}
