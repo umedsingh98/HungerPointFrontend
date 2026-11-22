@@ -1,26 +1,55 @@
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 import '../Food Item/foodItem.css';
 import { assets } from '../../assets/frontend/assets';
 import { StoreContext } from '../../context/StoreContext';
-const FoodItem = ({id,name,price,description,image}) => {
+const FoodItem = ({id,name,price,description,image,stock,available}) => {
  
- const { cartItems, addToCart, removeFromCart} = useContext(StoreContext);
+ const { url, cartItems, addToCart, removeFromCart} = useContext(StoreContext);
+ const quantity = cartItems?.[id] || 0;
+ const stockCount = Number(stock);
+ const hasStockLimit = Number.isFinite(stockCount);
+ const isUnavailable = available === false || (hasStockLimit && stockCount <= 0);
+ const reachedStockLimit = hasStockLimit && quantity >= stockCount;
+ const availabilityLabel = available === false
+   ? "Unavailable"
+   : hasStockLimit
+     ? stockCount > 0 ? `${stockCount} in stock` : "Out of stock"
+     : "Available";
 
- console.log("Food Item Console: ",cartItems);
- console.log("items");
     return (
     <div className='food-item'>
      <div className="food-item-img-container">
-      <img loading="lazy" className='food-item-img' src={"https://hungerpointbackend.onrender.com/images/"+image} alt="" />
-        {
-            !cartItems?.[id]
-            ?<img className='add' onClick={() => addToCart(id)} src={assets.add_icon_white} alt=""/>
-            :<div className='food-item-counter'>
-              <img onClick={() => removeFromCart(id)} src={assets.remove_icon_red} alt="" />
-              <p>{cartItems[id]}</p>
-              <img onClick={() => addToCart(id)} src={assets.add_icon_green} alt="" />
-            </div>
-        }
+      <img loading="lazy" className='food-item-img' src={url + "/images/" + image} alt={name} />
+        {isUnavailable && quantity === 0 ? (
+          <span className="food-item-unavailable">
+            {available === false ? "Unavailable" : "Out of stock"}
+          </span>
+        ) : !quantity ? (
+          <button
+            type="button"
+            className="food-item-add"
+            onClick={() => addToCart(id)}
+            aria-label={`Add ${name} to cart`}
+            disabled={isUnavailable}
+          >
+            <img src={assets.add_icon_white} alt="" />
+          </button>
+        ) : (
+          <div className='food-item-counter'>
+            <button type="button" onClick={() => removeFromCart(id)} aria-label={`Remove one ${name}`}>
+              <img src={assets.remove_icon_red} alt="" />
+            </button>
+            <p aria-live="polite">{quantity}</p>
+            <button
+              type="button"
+              onClick={() => addToCart(id)}
+              aria-label={`Add one ${name}`}
+              disabled={isUnavailable || reachedStockLimit}
+            >
+              <img src={assets.add_icon_green} alt="" />
+            </button>
+          </div>
+        )}
      </div>
      <div className="food-item-info">
         <div className="food-item-name-rating">
@@ -29,6 +58,9 @@ const FoodItem = ({id,name,price,description,image}) => {
         </div>
         <p className="food-item-desc">{description}</p>
         <p className='food-item-price'>Rs. {price}</p>
+        <p className={`food-item-stock ${isUnavailable ? "unavailable" : ""}`}>
+          {availabilityLabel}
+        </p>
      </div>
     </div>
   )

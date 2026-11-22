@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect } from "react";
 import "../FoodDisplay/foodDisplay.css";
 import { StoreContext } from "../../context/StoreContext";
 import FoodItem from "../Food Item/FoodItem";
@@ -21,20 +21,19 @@ const FoodDisplay = ({ category, searchQuery = "" }) => {
         item.category?.toLowerCase().includes(normalizedQuery)
       )
     : food_list;
-
   // Refetch when category changes - reset to page 1 and exit showAll mode
   useEffect(() => {
     setPage(1);
     setShowAll(false);
-    fetchFoodList({ page: 1, category });
+    fetchFoodList({ page: 1, category, search: normalizedQuery });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category]);
+  }, [category, normalizedQuery]);
 
   const goToPage = (p) => {
     if (p < 1 || p > totalPages) return;
     setPage(p);
     // fetch for the new page, preserve category filter when provided
-    fetchFoodList({ page: p, category });
+    fetchFoodList({ page: p, category, search: normalizedQuery });
   };
 
   return (
@@ -63,6 +62,8 @@ const FoodDisplay = ({ category, searchQuery = "" }) => {
                   description={item.description}
                   price={item.price}
                   image={item.image}
+                  stock={item.stock}
+                  available={item.available}
                 />
               );
             })}
@@ -103,7 +104,7 @@ const FoodDisplay = ({ category, searchQuery = "" }) => {
 
                 <button
                   className="page-button show-all"
-                  onClick={() => { setShowAll(true); fetchFoodList({ page: 1, category, all: true }); }}
+                  onClick={() => { setShowAll(true); fetchFoodList({ page: 1, category, search: normalizedQuery, all: true }); }}
                 >
                   Show all
                 </button>
@@ -111,7 +112,7 @@ const FoodDisplay = ({ category, searchQuery = "" }) => {
             ) : (
               <button
                 className="page-button show-all"
-                onClick={() => { setShowAll(false); fetchFoodList({ page: 1, category }); }}
+                onClick={() => { setShowAll(false); fetchFoodList({ page: 1, category, search: normalizedQuery }); }}
               >
                 Show paginated
               </button>

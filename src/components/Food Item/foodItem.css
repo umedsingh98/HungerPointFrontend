@@ -60,13 +60,36 @@
   position: relative;
 }
 
-.food-item-img-container .add {
-  width: 35px;
+.food-item-add,
+.food-item-unavailable {
   position: absolute;
   bottom: 15px;
   right: 15px;
-  cursor: pointer;
+}
+
+.food-item-add {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 3px;
+  border: 0;
   border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.food-item-add img {
+  width: 100%;
+}
+
+.food-item-unavailable {
+  border-radius: 20px;
+  background: #fff;
+  color: #b53a3a;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .food-item-counter {
@@ -89,6 +112,31 @@
 
 .food-item-counter img {
   width: 25px;
+}
+
+.food-item-counter button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.food-item-counter button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.food-item-stock {
+  margin: 0;
+  color: #25844a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.food-item-stock.unavailable {
+  color: #b53a3a;
 }
 
 @media (max-width: 500px) {
@@ -132,8 +180,9 @@
     margin-top: 5px;
   }
 
-  .food-item-img-container .add {
-    width: 25px;
+  .food-item-add {
+    width: 32px;
+    height: 32px;
   }
 
   .food-item-counter {

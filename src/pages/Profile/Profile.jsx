@@ -1,27 +1,42 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import './profile.css';
 import { StoreContext } from '../../context/StoreContext';
 import user_icon from '../../assets/frontend/user_icon.png';
+import { useNavigate } from 'react-router-dom';
 
 const Profile = () => {
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState([]);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState({ name: '', address: '', phone: '', avatar: '' });
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState('');
+  const [orderError, setOrderError] = useState('');
+  const [saveMessage, setSaveMessage] = useState('');
+  const [saveMessageType, setSaveMessageType] = useState('success');
+  const [saving, setSaving] = useState(false);
+  const [reloadProfile, setReloadProfile] = useState(0);
 
-  const token = localStorage.getItem('token');
-  const { url } = useContext(StoreContext);
-
+  const { url, token } = useContext(StoreContext);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    fetch(url + '/api/user/profile', {
-      headers: { token },
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
+    let active = true;
+    const controller = new AbortController();
+    const loadProfile = async () => {
+      setProfileLoading(true);
+      setProfileError('');
+      try {
+        const response = await fetch(url + '/api/user/profile', {
+          headers: { token },
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Unable to load your profile.');
+        }
+        if (active) {
           setUser(data.user);
-            console.log("User profile: ", data.user);
           setForm({
             name: data.user.name || '',
             address: data.user.address || '',
@@ -29,56 +44,85 @@ const Profile = () => {
             avatar: data.user.avatar || '',
           });
         }
-      });
-    fetch(url + '/api/user/orders/history', {
-      headers: { token },
-    })
-      .then(res => res.json())
-      .then(data => {
-        console.log("Order history response:", data);
-        if (data.success) setOrders(data.orders);
-      })
-      .catch(err => {
-        console.error("Error fetching order history:", err);
-      });
+      } catch (error) {
+        if (active && error.name !== 'AbortError') {
+          setProfileError(error.message || 'Unable to load your profile.');
+        }
+      } finally {
+        if (active) setProfileLoading(false);
+      }
+    };
+    const loadOrders = async () => {
+      try {
+        const response = await fetch(url + '/api/user/orders/history', {
+          headers: { token },
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Unable to load order history.');
+        }
+        if (active) {
+          setOrders(data.orders);
+          setOrderError('');
+        }
+      } catch (error) {
+        if (active && error.name !== 'AbortError') {
+          setOrderError(error.message || 'Order updates are temporarily unavailable.');
+        }
+      }
+    };
 
-    const interval = window.setInterval(() => {
-      fetch(url + '/api/user/orders/history', {
-        headers: { token },
-      })
-        .then(res => res.json())
-        .then(data => {
-          if (data.success) setOrders(data.orders);
-        })
-        .catch(() => {});
-    }, 10000);
-
-    return () => window.clearInterval(interval);
-  }, [token, url]);
+    loadProfile();
+    loadOrders();
+    const interval = window.setInterval(loadOrders, 10000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      controller.abort();
+    };
+  }, [token, url, reloadProfile]);
 
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSave = e => {
+  const handleSave = async e => {
     e.preventDefault();
-    fetch(url + '/api/user/profile', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', token },
-      body: JSON.stringify(form),
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          setUser(data.user);
-          setEditMode(false);
-        } else {
-          alert(data.message);
-        }
+    setSaving(true);
+    setSaveMessage('');
+    try {
+      const response = await fetch(url + '/api/user/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', token },
+        body: JSON.stringify(form),
       });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Unable to save profile changes.');
+      }
+      setUser(data.user);
+      setEditMode(false);
+      setSaveMessageType('success');
+      setSaveMessage('Profile updated successfully.');
+    } catch (error) {
+      setSaveMessageType('error');
+      setSaveMessage(error.message || 'Unable to save profile changes.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  if (!user) return <div className="profile-loading">Loading your profile...</div>;
+  if (profileLoading) return <div className="profile-loading">Loading your profile...</div>;
+  if (profileError || !user) {
+    return (
+      <div className="profile-load-error" role="alert">
+        <h2>We couldn&apos;t load your profile</h2>
+        <p>{profileError || 'Your profile is unavailable right now.'}</p>
+        <button type="button" onClick={() => setReloadProfile(value => value + 1)}>Try again</button>
+      </div>
+    );
+  }
 
   const initials = (user.name || 'User')
     .split(' ')
@@ -96,7 +140,7 @@ const Profile = () => {
 
   const orderSteps = ["Confirmed", "Preparing", "Out for Delivery", "Delivered"];
   const getOrderStep = status => {
-    if (status === "Cancelled") return -1;
+    if (["Cancelled", "Payment Pending", "Cancellation Pending"].includes(status)) return -1;
     if (status === "Out for Delivery") return 2;
     if (status === "Delivered") return 3;
     if (status === "Preparing") return 1;
@@ -123,6 +167,7 @@ const Profile = () => {
           </div>
           <h2>{user.name || 'HungerPoint Customer'}</h2>
           <p className="profile-email">{user.email}</p>
+          {saveMessage && <p className={`profile-save-message ${saveMessageType}`} role="status">{saveMessage}</p>}
 
           {editMode ? (
             <form className="profile-form" onSubmit={handleSave}>
@@ -143,7 +188,7 @@ const Profile = () => {
                 <input name="avatar" type="url" value={form.avatar} onChange={handleChange} />
               </label>
               <div className="profile-form-actions">
-                <button type="submit" className="profile-save-button">Save changes</button>
+                <button type="submit" className="profile-save-button" disabled={saving}>{saving ? 'Saving...' : 'Save changes'}</button>
                 <button type="button" className="profile-cancel-button" onClick={() => setEditMode(false)}>Cancel</button>
               </div>
             </form>
@@ -174,6 +219,7 @@ const Profile = () => {
               <p className="profile-eyebrow">Recent activity</p>
               <h2>Order History</h2>
             </div>
+            {orderError && <p className="profile-order-error" role="status">{orderError}</p>}
             <span className="order-count">{orders.length} {orders.length === 1 ? 'order' : 'orders'}</span>
           </div>
 
@@ -205,7 +251,10 @@ const Profile = () => {
                       <span className="order-label">Items</span>
                       <strong>{order.items?.map(item => {
                         if (typeof item === 'string') return item;
-                        if (item.name) return item.qty ? `${item.name} x${item.qty}` : item.name;
+                        if (item.name) {
+                          const quantity = item.quantity ?? item.qty;
+                          return quantity ? `${item.name} x${quantity}` : item.name;
+                        }
                         if (item._id) return `Item ${item._id}`;
                         return 'Unknown item';
                       }).join(', ') || 'No items'}</strong>
@@ -215,7 +264,7 @@ const Profile = () => {
                       <strong>₹{order.amount}</strong>
                     </div>
                   </div>
-                  {order.status !== "Cancelled" && (
+                  {!["Cancelled", "Payment Pending", "Cancellation Pending"].includes(order.status) && (
                     <div className="order-tracker" aria-label={`Order status: ${order.status}`}>
                       {orderSteps.map((step, index) => (
                         <div key={step} className={`order-step ${index <= getOrderStep(order.status) ? "active" : ""}`}>
@@ -225,6 +274,9 @@ const Profile = () => {
                       ))}
                     </div>
                   )}
+                  <button className="order-view-details" onClick={() => navigate(`/orders/${order._id}`)}>
+                    View order details
+                  </button>
                 </article>
               ))}
             </div>

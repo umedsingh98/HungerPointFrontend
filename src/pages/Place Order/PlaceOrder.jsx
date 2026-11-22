@@ -1,10 +1,10 @@
-import React, { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { StoreContext } from "../../context/StoreContext";
 import { useNavigate } from "react-router-dom";
 import "./placeOrder.css";
 
-const PlaceOrder = () => {
-  const { getTotalCartAmount, cartItems, food_list, url, token, setCartItems } = useContext(StoreContext);
+const PlaceOrder = ({ setShowLogin }) => {
+  const { getTotalCartAmount, cartItems, url, token, setCartItems, fetchCartFoodList } = useContext(StoreContext);
   const navigate = useNavigate();
   const [form, setForm] = useState({
     firstName: "",
@@ -18,8 +18,17 @@ const PlaceOrder = () => {
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("error");
   const [paymentMethod, setPaymentMethod] = useState("cod");
-  const [cardNumber, setCardNumber] = useState("");
+  useEffect(() => {
+    fetchCartFoodList();
+  }, [fetchCartFoodList]);
+
+  const subtotal = getTotalCartAmount();
+  const promoCode = localStorage.getItem("hungerpoint_promo");
+  const discount = promoCode === "HUNGER10" ? Math.round(subtotal * 0.1) : 0;
+  const delivery = subtotal === 0 ? 0 : subtotal >= 500 ? 0 : 30;
+  const total = subtotal + delivery - discount;
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -29,32 +38,29 @@ const PlaceOrder = () => {
     e.preventDefault();
     setLoading(true);
     setMessage("");
+    setMessageType("error");
+
+    if (!token) {
+      setMessage("Sign in to place your order. Your delivery details will stay on this page.");
+      setLoading(false);
+      setShowLogin(true);
+      return;
+    }
     
     // Prepare items array
     const items = Object.entries(cartItems)
-      .filter(([id, qty]) => qty > 0)
-      .map(([id, qty]) => {
-        const food = food_list.find(f => f._id === id);
-        return food ? { _id: id, name: food.name, qty, price: food.price } : null;
-      })
-      .filter(Boolean);
+      .filter(([, qty]) => qty > 0)
+      .map(([id, qty]) => ({ _id: id, qty }));
     
-    const subtotal = getTotalCartAmount();
-    const promoCode = localStorage.getItem("hungerpoint_promo");
-    const discount = promoCode === "HUNGER10" ? Math.round(subtotal * 0.1) : 0;
-    const amount = subtotal + (subtotal === 0 ? 0 : subtotal >= 500 ? 0 : 30) - discount;
-    const address = {
-      firstName: form.firstName,
-      lastName: form.lastName,
-      email: form.email,
-      house: form.house,
-      area: form.area,
-      city: form.city,
-      state: form.state,
-      phone: form.phone
-    };
-    
-    console.log("Submitting order:", { items, amount, address });
+    const amount = total;
+    const address = Object.fromEntries(
+      Object.entries(form).map(([field, value]) => [field, value.trim()]),
+    );
+    if (Object.values(address).some((value) => !value)) {
+      setMessage("Please complete all delivery information fields.");
+      setLoading(false);
+      return;
+    }
     
     if (!items.length) {
       setMessage("Cart is empty.");
@@ -63,29 +69,22 @@ const PlaceOrder = () => {
     }
     
     try {
-      if (paymentMethod === "card" && cardNumber.replace(/\s/g, "").length < 16) {
-        setMessage("Enter a valid 16-digit demo card number.");
-        setLoading(false);
-        return;
-      }
-
       const res = await fetch(url + "/api/order/place", {
         method: "POST",
         headers: { "Content-Type": "application/json", token },
-        body: JSON.stringify({ items, amount, address, paymentMethod, cardNumber, promoCode })
+        body: JSON.stringify({ items, amount, address, paymentMethod, promoCode })
       });
       
-      console.log("Order response status:", res.status);
       const data = await res.json();
-      console.log("Order response data:", data);
 
-      if(!token){
-        setMessage("You must be logged in to place an order.");
-        setLoading(false);
-        return;
-      }
-      
-      if (data.success) {
+      if (res.ok && data.success) {
+        if (data.checkoutRequired && data.checkoutUrl) {
+          setCartItems({});
+          localStorage.removeItem("hungerpoint_promo");
+          window.location.assign(data.checkoutUrl);
+          return;
+        }
+        setMessageType("success");
         setMessage("Order placed successfully!");
         setCartItems({});
         localStorage.removeItem("hungerpoint_promo");
@@ -119,7 +118,17 @@ const PlaceOrder = () => {
         </div>
         <div className="multi-fields">
           <input type="text" placeholder="State" name="state" value={form.state} onChange={handleChange} required />
-          <input type="number" placeholder="Phone number" name="phone" value={form.phone} onChange={handleChange} required />
+          <input
+            type="tel"
+            placeholder="Phone number"
+            name="phone"
+            value={form.phone}
+            onChange={handleChange}
+            inputMode="numeric"
+            pattern="[+]?[0-9 ()-]{7,20}"
+            title="Enter a valid phone number."
+            required
+          />
         </div>
       </div>
       <div className="place-order-right">
@@ -128,17 +137,26 @@ const PlaceOrder = () => {
           <div>
             <div className="cart-total-detail">
               <p>Subtotal</p>
-              <p>{getTotalCartAmount()}</p>
+              <p>₹{subtotal}</p>
             </div>
             <hr />
             <div className="cart-total-detail">
               <p>Delivery</p>
-              <p>{getTotalCartAmount() === 0 ? 0 : getTotalCartAmount() >= 500 ? "Free" : "₹30"}</p>
+              <p>{delivery === 0 ? "Free" : `₹${delivery}`}</p>
             </div>
+            {discount > 0 && (
+              <>
+                <hr />
+                <div className="cart-total-detail">
+                  <p>Promo discount ({promoCode})</p>
+                  <p>-₹{discount}</p>
+                </div>
+              </>
+            )}
             <hr />
             <div className="cart-total-detail">
               <b>Total</b>
-              <b>₹{getTotalCartAmount() + (getTotalCartAmount() === 0 ? 0 : getTotalCartAmount() >= 500 ? 0 : 30)}</b>
+              <b>₹{total}</b>
             </div>
           </div>
           <div className="payment-options">
@@ -149,22 +167,13 @@ const PlaceOrder = () => {
             </label>
             <label className={paymentMethod === "card" ? "selected" : ""}>
               <input type="radio" name="payment" value="card" checked={paymentMethod === "card"} onChange={() => setPaymentMethod("card")} />
-              <span><strong>Demo Card</strong><small>Use 4242 4242 4242 4242 to succeed</small></span>
+              <span><strong>Credit or debit card</strong><small>Secure checkout powered by Stripe</small></span>
             </label>
-            {paymentMethod === "card" && (
-              <input
-                className="demo-card-input"
-                value={cardNumber}
-                onChange={event => setCardNumber(event.target.value)}
-                placeholder="4242 4242 4242 4242"
-                inputMode="numeric"
-              />
-            )}
           </div>
           <button id="proceed-payment" type="submit" disabled={loading}>
-            {loading ? "Placing Order..." : "Place Order"}
+            {loading ? "Preparing secure checkout..." : paymentMethod === "card" ? "Continue to secure payment" : "Place order"}
           </button>
-          {message && <div className="order-message">{message}</div>}
+          {message && <div className={`order-message ${messageType}`} role="status">{message}</div>}
         </div>
       </div>
     </form>

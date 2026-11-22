@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import "./loginPopup.css";
 import { assets } from "../../assets/frontend/assets";
 import { StoreContext } from "../../context/StoreContext";
@@ -6,14 +6,13 @@ import axios from "axios";
 import { toast } from "react-toastify";
 
 const LoginPopup = ({ setShowLogin }) => {
-  const { url, setToken } = useContext(StoreContext);
+  const { url, setToken, setCartItems, mergeGuestCart } = useContext(StoreContext);
   const [currentState, setCurrentState] = useState("Login");
   const [data, setData] = useState({
     name: "",
     email: "",
     password: ""
  });
-  console.log(data);
   const onChangeHandler = (event) => {
     const name = event.target.name;
     const value = event.target.value;
@@ -22,27 +21,30 @@ const LoginPopup = ({ setShowLogin }) => {
 
   const onLogin = async (event) => {
     event.preventDefault();
-    
-    let newUrl = url;
-    if (currentState === "Login") {
-      newUrl += "/api/user/login";
-    } else {
-      newUrl += "/api/user/signup";
-    }
+    const newUrl = url + (currentState === "Login" ? "/api/user/login" : "/api/user/signup");
 
-    const response = await axios.post(newUrl, data); 
-    if (response.data.success) {
-    
-      setToken(response.data.token);
-      localStorage.setItem("token", response.data.token);
-      setShowLogin(false);
-      toast.success(response.data.message);
-
-    } else {
-      toast.error(response.data.message); 
-    
+    try {
+      const response = await axios.post(newUrl, data);
+      if (response.data.success) {
+        let guestCart = {};
+        try {
+          guestCart = JSON.parse(localStorage.getItem("hungerpoint_guest_cart") || "{}");
+        } catch {
+          guestCart = {};
+        }
+        const mergeResult = await mergeGuestCart(guestCart, response.data.token);
+        if (mergeResult) setCartItems(mergeResult.items);
+        localStorage.setItem("token", response.data.token);
+        setToken(response.data.token);
+        setShowLogin(false);
+        if (mergeResult?.warning) toast.warn(mergeResult.warning);
+        else toast.success(response.data.message);
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message || "Unable to connect to the server.");
     }
-  
   };
 
   return (
@@ -82,7 +84,9 @@ const LoginPopup = ({ setShowLogin }) => {
             type="password"
             name="password"
             onChange={onChangeHandler}
+            value={data.password}
             placeholder="Your password..."
+            minLength={currentState === "Sign Up" ? 8 : undefined}
             required
           />
         </div>
@@ -91,11 +95,11 @@ const LoginPopup = ({ setShowLogin }) => {
         </button>
         <div className="login-popup-condition">
           <input type="checkbox" required />
-          <p>I agree to the terms and conditions</p>
+          <p>I agree to the <a href="/terms" target="_blank" rel="noreferrer">terms and conditions</a></p>
         </div>
         {currentState === "Login" ? (
           <p>
-            Don't have a account?{" "}
+            Don&apos;t have a account?{" "}
             <span onClick={() => setCurrentState("Sign Up")}>Sign Up</span>
           </p>
         ) : (

@@ -1,3 +1,7 @@
+*{
+   font-family: "Poppins";
+}
+
 .profile-container {
   max-width: 1120px;
   min-height: 520px;
@@ -6,13 +10,48 @@
   font-family: "Poppins", sans-serif;
   color: #171717;
 }
-
 .profile-loading {
   min-height: 520px;
   display: grid;
   place-items: center;
   font-family: "Poppins", sans-serif;
   color: #737373;
+}
+
+.profile-load-error {
+  max-width: 520px;
+  margin: 80px auto;
+  padding: 28px;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+}
+
+.profile-load-error p,
+.profile-order-error {
+  color: #a45b50;
+  font-size: 13px;
+}
+
+.profile-load-error button {
+  border: 0;
+  border-radius: 999px;
+  background: tomato;
+  color: #fff;
+  padding: 9px 16px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.profile-save-message {
+  margin: -12px 0 16px;
+  color: #25844a;
+  font-size: 12px;
+}
+
+.profile-save-message.error {
+  color: #b53a3a;
 }
 
 .profile-heading {
@@ -247,6 +286,23 @@
 .order-item:hover {
   border-color: #f1b8aa;
   box-shadow: 0 7px 20px rgba(28, 25, 23, 0.05);
+}
+
+.order-view-details {
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px solid #f1b8aa;
+  border-radius: 7px;
+  background: #fff;
+  color: #d94b34;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.order-view-details:hover {
+  background: #fff4f1;
 }
 
 .order-item-main,

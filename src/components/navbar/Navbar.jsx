@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import "./navbar.css";
 import { assets } from "../../assets/frontend/assets.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -9,7 +9,7 @@ const Navbar = ({ setShowLogin, searchQuery, setSearchQuery }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const searchInputRef = useRef(null);
-  const { getTotalCartAmount, token, setToken, url } = useContext(StoreContext);
+  const { getTotalCartAmount, token, setToken, setCartItems, url } = useContext(StoreContext);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -66,6 +66,8 @@ const Navbar = ({ setShowLogin, searchQuery, setSearchQuery }) => {
 
   const logout = () => {
      localStorage.removeItem("token");
+     localStorage.removeItem("hungerpoint_guest_cart");
+     setCartItems({});
      setToken("");
      navigate("/");
   }

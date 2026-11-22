@@ -31,3 +31,45 @@ a{
   margin: auto;
 
 }
+
+.auth-required {
+  max-width: 520px;
+  margin: 90px auto;
+  padding: 38px 28px;
+  border: 1px solid #eee;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+}
+
+.auth-required-eyebrow {
+  color: tomato;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.auth-required h1 {
+  margin: 8px 0;
+  font-size: 26px;
+}
+
+.auth-required p:not(.auth-required-eyebrow) {
+  margin: 0 auto 20px;
+  color: #777;
+  font-size: 14px;
+}
+
+.auth-required button {
+  border: 0;
+  border-radius: 999px;
+  background: tomato;
+  color: #fff;
+  padding: 12px 20px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

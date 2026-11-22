@@ -1,4 +1,3 @@
-import React from "react";
 import "../ExploreMenu/exploreMenu.css";
 import { menu_list } from "../../assets/frontend/assets";
 const ExploreMenu = ({ category, setCategory }) => {

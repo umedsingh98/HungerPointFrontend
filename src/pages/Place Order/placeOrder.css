@@ -1,52 +1,87 @@
-.place-order{
+.place-order {
     display: flex;
-    align-items: start;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 50px;
-    margin-top: 100px;
-    margin-left: 30px;
-    margin-right: 30px;
+    margin: 70px 30px 60px;
+    font-family: "Poppins", sans-serif;
 }
 
-.place-order-left{
+.place-order-left {
     width: 100%;
     max-width: max(30%, 500px);
 }
 
-.place-order-left .title{
-font-size: 25px;
-font-weight: bold;
-font-family: "Poppins";
-margin-bottom: 20px;
+.place-order-left .title {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 20px;
 }
 
-.place-order-left input{
+.place-order-left input {
     margin-bottom: 15px;
     width: 100%;
     padding: 10px;
     font-size: 15px;
     border: 1px solid #c5c5c5;
     border-radius: 5px;
-    outline-color: orange;
+    outline-color: tomato;
+    font-family: inherit;
 }
 
-.place-order-left .multi-fields{
+.place-order-left .multi-fields {
     display: flex;
     gap: 10px;
 }
 
-.place-order-right{
+.place-order-right {
     width: 100%;
     max-width: max(40%, 500px);
 }
 
-.place-order .cart-total button{
-    margin-top: 20px;
-    background-color: #000991;
+.place-order .cart-total {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: inherit;
 }
 
-.place-order .cart-total button:hover{
-    background-color: #000ebf;
+.place-order .cart-total h2 {
+    font-size: 24px;
+}
+
+.place-order .cart-total-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    color: #555;
+}
+
+.place-order .cart-total hr {
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid #e8e8e8;
+}
+
+.place-order .cart-total button {
+    width: 100%;
+    margin-top: 4px;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 8px;
+    background-color: tomato;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.place-order .cart-total button:hover {
+    background-color: #e84c35;
 }
 
 .order-message {
@@ -57,10 +92,16 @@ margin-bottom: 20px;
     font-weight: bold;
 }
 
-.order-message:not(:empty) {
+.order-message.success {
     background-color: #d4edda;
     color: #155724;
     border: 1px solid #c3e6cb;
+}
+
+.order-message.error {
+    background-color: #fff0ed;
+    color: #a83b2b;
+    border: 1px solid #f1c4bb;
 }
 
 .payment-options {
@@ -108,12 +149,30 @@ margin-bottom: 20px;
     font-family: "Poppins", sans-serif;
 }
 
-@media (max-width: 650px) {
-
-    .place-order{
+@media (max-width: 900px) {
+    .place-order {
         flex-direction: column;
-        margin-top: 50px;
+        align-items: stretch;
+        margin: 45px 22px 40px;
         gap: 30px;
+    }
 
+    .place-order-left,
+    .place-order-right {
+        max-width: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .place-order {
+        margin: 32px 16px;
+    }
+
+    .place-order-left .multi-fields {
+        gap: 8px;
+    }
+
+    .place-order-left input {
+        min-width: 0;
     }
 }
