@@ -27,6 +27,7 @@ const App = () => {
   const [showLogin, setShowLogin] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const { token } = useContext(StoreContext);
+  
   const ProtectedRoute = ({ children }) => token ? children : (
     <section className="auth-required">
       <p className="auth-required-eyebrow">One quick step</p>
