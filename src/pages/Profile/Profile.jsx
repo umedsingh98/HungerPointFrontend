@@ -1,7 +1,7 @@
 import { useEffect, useState, useContext } from 'react';
 import './profile.css';
 import { StoreContext } from '../../context/StoreContext';
-import user_icon from '../../assets/frontend/user_icon.png';
+import user_icon from '../../assets/frontend/user_icon.webp';
 import { useNavigate } from 'react-router-dom';
 
 const Profile = () => {

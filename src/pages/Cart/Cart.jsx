@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import "./cart.css";
 import { StoreContext } from "../../context/StoreContext";
 import { useNavigate } from "react-router-dom";
-import trash from "../../assets/frontend/trash.png";
+import trash from "../../assets/frontend/trash.webp";
 const Cart = () => {
   const {
     url,
