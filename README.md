@@ -53,7 +53,14 @@ JWT_SECRET=your_jwt_secret
 FRONTEND_URL=http://localhost:5173
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=gpt-4o-mini
 ```
+
+The optional AI menu assistant uses `OPENAI_API_KEY` on the backend only. Set
+it in your backend environment (and on Render) to enable menu recommendations
+and cart suggestions. The assistant never submits an order; customers review
+their cart and complete checkout themselves.
 
 The MongoDB URI must point to MongoDB Atlas or a local replica set; order
 placement, cancellation, and inventory updates use MongoDB transactions.

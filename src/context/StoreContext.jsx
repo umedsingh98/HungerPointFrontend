@@ -23,34 +23,48 @@ const StoreContextProvider = (prop) => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
 
-  const addToCart = async (itemId) => {
+  const addToCart = async (itemId, amount = 1) => {
+    if (!Number.isInteger(amount) || amount < 1 || amount > 10) {
+      toast.error("Choose between 1 and 10 items.");
+      return false;
+    }
     const food = food_list.find((item) => item._id === itemId)
       || cart_food_list.find((item) => item._id === itemId);
-    const quantity = cartItems[itemId] || 0;
-    if (food && (food.available === false || quantity >= Number(food.stock ?? Infinity))) {
+    const currentQuantity = Number(cartItems[itemId]) || 0;
+    if (food && (food.available === false || currentQuantity + amount > Number(food.stock ?? Infinity))) {
       toast.error(
         food.available === false
           ? "This food item is currently unavailable."
           : `Only ${food.stock} item(s) are available.`,
       );
-      return;
+      return false;
     }
 
+    let addedCount = 0;
     try {
       if (token) {
-        const response = await axios.post(url + "/api/cart/add", { itemId }, { headers: { token } });
-        if (!response.data.success) {
-          throw new Error(response.data.message || "Unable to update your cart.");
+        for (let index = 0; index < amount; index += 1) {
+          const response = await axios.post(url + "/api/cart/add", { itemId }, { headers: { token } });
+          if (!response.data.success) {
+            throw new Error(response.data.message || "Unable to update your cart.");
+          }
+          addedCount += 1;
         }
+      } else {
+        addedCount = amount;
       }
-      setCartItems((prev) => ({
-        ...(prev || {}),
-        [itemId]: ((prev || {})[itemId] || 0) + 1,
-      }));
     } catch (error) {
       console.error("Failed to add item to cart:", error);
       toast.error(error.response?.data?.message || error.message || "Unable to update your cart.");
+    } finally {
+      if (addedCount > 0) {
+        setCartItems((prev) => ({
+          ...(prev || {}),
+          [itemId]: ((prev || {})[itemId] || 0) + addedCount,
+        }));
+      }
     }
+    return addedCount === amount;
   };
 
 

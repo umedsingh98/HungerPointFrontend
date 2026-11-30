@@ -5,6 +5,7 @@ import { StoreContext } from "./context/StoreContext";
 
 import Navbar from "./components/navbar/Navbar";
 import Footer from "./components/footer/Footer";
+import Assistant from "./components/Assistant/Assistant";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -68,6 +69,7 @@ const App = () => {
       </div>
 
       <Footer />
+      <Assistant />
     </>
   );
 };
