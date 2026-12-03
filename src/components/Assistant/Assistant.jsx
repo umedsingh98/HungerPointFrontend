@@ -65,10 +65,10 @@ const Assistant = () => {
               role,
               content: messageContent,
             })),
-          cart: Object.entries(cartItems || {}).map(([foodId, quantity]) => ({
-            foodId,
-            quantity,
-          })),
+          // cart: Object.entries(cartItems || {}).map(([foodId, quantity]) => ({
+          //   foodId,
+          //   quantity,
+          // })),
         }),
       });
       const data = await response.json().catch(() => null);
